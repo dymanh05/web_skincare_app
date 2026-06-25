@@ -1,0 +1,91 @@
+{
+  "project_info": {
+    "project_number": "4970310564",
+    "firebase_url": "https://app-chamsocda-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "app-chamsocda",
+    "storage_bucket": "app-chamsocda.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:4970310564:android:52f9626b4f37a545242f31",
+        "android_client_info": {
+          "package_name": "com.example.app_chamsocda"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "4970310564-su0qtkoff8qi246gsbgolq1kv68ec75a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.app_chamsocda",
+            "certificate_hash": "88e8f62917af52269cc7e8a8fc63ff08011b0cf1"
+          }
+        },
+        {
+          "client_id": "4970310564-h48irb88o48q4vm1gq6d2ue92iqg2ace.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC01UAKTagst6Mm5EDaPbtxUzewd6VQ62I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "4970310564-h48irb88o48q4vm1gq6d2ue92iqg2ace.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "4970310564-bnbcqrv8mqtoa2n7c8kun4s48rnu28vg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.webSkincareApp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:4970310564:android:bebd304145607bc7242f31",
+        "android_client_info": {
+          "package_name": "com.example.web_skincare_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "4970310564-h48irb88o48q4vm1gq6d2ue92iqg2ace.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC01UAKTagst6Mm5EDaPbtxUzewd6VQ62I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "4970310564-h48irb88o48q4vm1gq6d2ue92iqg2ace.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "4970310564-bnbcqrv8mqtoa2n7c8kun4s48rnu28vg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.webSkincareApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
