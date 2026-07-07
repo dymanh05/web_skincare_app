@@ -7,7 +7,8 @@ import 'package:web_skincare_app/services/cart_service.dart';
 import 'package:web_skincare_app/views/user/product_detail_screen.dart';
 
 class ProductsListScreen extends StatefulWidget {
-  const ProductsListScreen({super.key});
+  final String? initialSearchQuery;
+  const ProductsListScreen({super.key, this.initialSearchQuery});
 
   @override
   State<ProductsListScreen> createState() => _ProductsListScreenState();
@@ -15,8 +16,37 @@ class ProductsListScreen extends StatefulWidget {
 
 class _ProductsListScreenState extends State<ProductsListScreen> {
   String _selectedCategory = 'Tất cả';
+  String _searchQuery = '';
   final List<String> categories = ['Tất cả', 'Serum', 'Sữa rửa mặt', 'Toner', 'Kem chống nắng'];
   final CartService _cartService = CartService();
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialSearchQuery != null) {
+      _searchQuery = widget.initialSearchQuery!;
+      _searchController.text = widget.initialSearchQuery!;
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String _removeDiacritics(String str) {
+    str = str.toLowerCase();
+    str = str.replaceAll(RegExp(r'[àáảãạăắặẳẵầấẩẫậ]'), 'a');
+    str = str.replaceAll(RegExp(r'[èéẻẽẹêếệểễề]'), 'e');
+    str = str.replaceAll(RegExp(r'[ìíỉĩị]'), 'i');
+    str = str.replaceAll(RegExp(r'[òóỏõọôốộổỗồơớợởỡờ]'), 'o');
+    str = str.replaceAll(RegExp(r'[ùúủũụưứựửữừ]'), 'u');
+    str = str.replaceAll(RegExp(r'[ỳýỷỹỵ]'), 'y');
+    str = str.replaceAll(RegExp(r'[đ]'), 'd');
+    return str;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +55,33 @@ class _ProductsListScreenState extends State<ProductsListScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _searchQuery = value.trim()),
+                decoration: InputDecoration(
+                  icon: const Icon(Icons.search, color: Colors.grey),
+                  hintText: 'Tìm kiếm mỹ phẩm, serum...',
+                  hintStyle: const TextStyle(fontSize: 13),
+                  border: InputBorder.none,
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close, size: 18, color: Colors.grey),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          ),
+
           SizedBox(
             height: 50,
             child: ListView.builder(
@@ -57,6 +114,7 @@ class _ProductsListScreenState extends State<ProductsListScreen> {
               },
             ),
           ),
+
           Expanded(
             child: StreamBuilder<List<Product>>(
               stream: ProductService().getProducts(),
@@ -68,12 +126,40 @@ class _ProductsListScreenState extends State<ProductsListScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 var products = snapshot.data!;
+
                 if (_selectedCategory != 'Tất cả') {
-                  products = products.where((p) => p.category == _selectedCategory).toList();
+                  products = products.where((p) =>
+                      p.category.toLowerCase().trim() == _selectedCategory.toLowerCase().trim()
+                  ).toList();
                 }
+
+                if (_searchQuery.isNotEmpty) {
+                  final query = _removeDiacritics(_searchQuery);
+                  products = products.where((p) =>
+                      _removeDiacritics(p.name).contains(query) ||
+                      _removeDiacritics(p.origin).contains(query) ||
+                      _removeDiacritics(p.category).contains(query)
+                  ).toList();
+                }
+
                 if (products.isEmpty) {
-                  return const Center(child: Text('Không có sản phẩm nào'));
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.search_off_rounded, size: 50, color: Colors.grey),
+                        const SizedBox(height: 12),
+                        Text(
+                          _searchQuery.isNotEmpty
+                              ? 'Không tìm thấy sản phẩm "$_searchQuery"'
+                              : 'Không có sản phẩm nào',
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  );
                 }
+
                 return GridView.count(
                   crossAxisCount: 2,
                   padding: const EdgeInsets.all(16),
@@ -94,12 +180,7 @@ class _ProductsListScreenState extends State<ProductsListScreen> {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => ProductDetailScreen(product: p),
-          ),
-        );
+        Navigator.push(context, MaterialPageRoute(builder: (context) => ProductDetailScreen(product: p)));
       },
       child: Container(
         decoration: BoxDecoration(
@@ -117,12 +198,9 @@ class _ProductsListScreenState extends State<ProductsListScreen> {
                   width: double.infinity,
                   color: Colors.grey.shade50,
                   child: p.imageUrl.isNotEmpty
-                      ? Image.network(
-                          p.imageUrl,
-                          fit: BoxFit.cover,
+                      ? Image.network(p.imageUrl, fit: BoxFit.cover,
                           errorBuilder: (c, e, s) =>
-                              const Icon(Icons.broken_image_outlined, color: Colors.grey, size: 32),
-                        )
+                              const Icon(Icons.broken_image_outlined, color: Colors.grey, size: 32))
                       : const Icon(Icons.spa_outlined, color: AppColors.primary, size: 36),
                 ),
               ),
@@ -132,12 +210,8 @@ class _ProductsListScreenState extends State<ProductsListScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    p.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.accent),
-                  ),
+                  Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.accent)),
                   Text('Xuất xứ: ${p.origin}', style: const TextStyle(fontSize: 10, color: Colors.grey)),
                   const SizedBox(height: 4),
                   Row(

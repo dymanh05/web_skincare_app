@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:web_skincare_app/constants/colors.dart';
 import 'package:web_skincare_app/views/user/home_screen.dart';
 import 'package:web_skincare_app/views/user/products_list_screen.dart';
-import 'package:web_skincare_app/views/user/skin_knowledge_screen.dart';
-import 'package:web_skincare_app/views/user/skin_quiz_screen.dart';
-import 'package:web_skincare_app/views/user/book_appointment_screen.dart'; // Đã thêm import màn hình đặt lịch
+import 'package:web_skincare_app/views/user/book_appointment_screen.dart';
 import 'package:web_skincare_app/views/user/cart_screen.dart';
 import 'package:web_skincare_app/views/user/profile_screen.dart';
 
@@ -20,42 +18,43 @@ class UserNavbar extends StatefulWidget {
 class _UserNavbarState extends State<UserNavbar> {
   late int _selectedIndex;
 
-  // Danh sách các màn hình chính tương ứng với thanh Menu dưới đáy (Đã thêm Đặt lịch vào vị trí số 5)
-  final List<Widget> _screens = [
-    const HomeScreen(),
-    const ProductsListScreen(),
-    const SkinKnowledgeScreen(),
-    const SkinQuizScreen(),
-    const BookAppointmentScreen(), // Thêm vào đây
-    const CartScreen(),
-    const ProfileScreen(),
-  ];
-
-  // Danh sách tiêu đề hiển thị trên AppBar ứng với từng màn hình (Đã thêm tiêu đề Đặt lịch)
-  final List<String> _titles = [
-    'GLOW SKINCARE',
-    'DANH SÁCH SẢN PHẨM',
-    'KIẾN THỨC DA LIỄU',
-    'TRẮC NGHIỆM DA',
-    'ĐẶT LỊCH CHĂM SÓC DA', // Thêm vào đây
-    'GIỎ HÀNG CỦA BẠN',
-    'HỒ SƠ CÁ NHÂN',
-  ];
-
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
   }
 
+  void _switchToTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
+  final List<String> _titles = [
+    'GLOW SKINCARE',
+    'DANH SÁCH SẢN PHẨM',
+    'ĐẶT LỊCH CHĂM SÓC DA',
+    'GIỎ HÀNG CỦA BẠN',
+    'HỒ SƠ CÁ NHÂN',
+  ];
+
   @override
   Widget build(BuildContext context) {
+    // Đã cập nhật bổ sung callback onGoToAppointment cho HomeScreen tại đây
+    final List<Widget> screens = [
+      HomeScreen(
+        onGoToProducts: () => _switchToTab(1),
+        onGoToAppointment: () => _switchToTab(2), // tab Đặt lịch là index 2
+      ),
+      const ProductsListScreen(),
+      const BookAppointmentScreen(),
+      const CartScreen(),
+      const ProfileScreen(),
+    ];
+
     return Scaffold(
-      // Thanh tiêu đề trên cùng thiết kế tinh giản cho Mobile, không sợ tràn viền
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
-        centerTitle: _selectedIndex != 0, // Căn giữa tiêu đề ở các trang phụ
+        centerTitle: _selectedIndex != 0,
         title: Text(
           _titles[_selectedIndex],
           style: TextStyle(
@@ -66,14 +65,10 @@ class _UserNavbarState extends State<UserNavbar> {
           ),
         ),
       ),
-      
-      // Nội dung màn hình thay đổi linh hoạt theo Tab đang chọn
       body: IndexedStack(
         index: _selectedIndex,
-        children: _screens,
+        children: screens,
       ),
-
-      // Thanh điều hướng dưới đáy màn hình chuẩn Mobile toàn diện
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
@@ -81,24 +76,19 @@ class _UserNavbarState extends State<UserNavbar> {
               color: Colors.black.withOpacity(0.04),
               blurRadius: 8,
               offset: const Offset(0, -2),
-            )
+            ),
           ],
         ),
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
-          onTap: (index) {
-            setState(() {
-              _selectedIndex = index;
-            });
-          },
-          type: BottomNavigationBarType.fixed, // Giữ cố định kích thước khi có từ 4 tabs trở lên
+          onTap: (index) => setState(() => _selectedIndex = index),
+          type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
           selectedItemColor: AppColors.primaryDark,
           unselectedItemColor: AppColors.textDark.withOpacity(0.6),
-          // Giảm nhẹ kích thước chữ xuống 9.5 để 7 tabs dàn hàng ngang cân đối hơn
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 9.5),
-          unselectedLabelStyle: const TextStyle(fontSize: 9.5),
-          iconSize: 19, // Điều chỉnh từ 22 xuống 19 giúp giao diện siêu gọn gàng không bị chật chội
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10),
+          unselectedLabelStyle: const TextStyle(fontSize: 10),
+          iconSize: 21,
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
@@ -110,17 +100,6 @@ class _UserNavbarState extends State<UserNavbar> {
               activeIcon: Icon(Icons.spa_rounded),
               label: 'Sản phẩm',
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.menu_book_outlined),
-              activeIcon: Icon(Icons.menu_book_rounded),
-              label: 'Kiến thức',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.quiz_outlined),
-              activeIcon: Icon(Icons.quiz_rounded),
-              label: 'Trắc nghiệm',
-            ),
-            // Đã thêm tab Đặt lịch ở đây
             BottomNavigationBarItem(
               icon: Icon(Icons.event_available_outlined),
               activeIcon: Icon(Icons.event_available_rounded),

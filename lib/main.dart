@@ -53,8 +53,15 @@ class AuthGate extends StatelessWidget {
           return const LoginScreen();
         }
 
+        // Tích hợp xử lý timeout để ngăn chặn lỗi treo Loading vô tận khi mạng kém
         return FutureBuilder<AppUser?>(
-          future: AuthService().getCurrentUserData(),
+          future: AuthService().getCurrentUserData().timeout(
+            const Duration(seconds: 10),
+            onTimeout: () {
+              debugPrint('==> LỖI: Lấy thông tin user bị Timeout sau 10 giây!');
+              return null; // Trả về null để điều hướng sang LoginScreen thay vì treo máy
+            },
+          ),
           builder: (context, userSnapshot) {
             if (userSnapshot.connectionState == ConnectionState.waiting) {
               return const Scaffold(body: Center(child: CircularProgressIndicator()));

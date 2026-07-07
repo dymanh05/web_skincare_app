@@ -4,7 +4,9 @@ import 'package:web_skincare_app/constants/colors.dart';
 import 'package:web_skincare_app/views/admin/dashboard_screen.dart';
 import 'package:web_skincare_app/views/admin/manage_products_screen.dart';
 import 'package:web_skincare_app/views/admin/manage_orders_screen.dart';
-import 'package:web_skincare_app/views/admin/manage_articles_screen.dart'; // Đã thêm import màn hình quản lý bài viết
+import 'package:web_skincare_app/views/admin/manage_articles_screen.dart'; 
+import 'package:web_skincare_app/views/admin/manage_spa_services_screen.dart'; // Đã thêm import màn hình quản lý dịch vụ
+import 'package:web_skincare_app/views/admin/manage_appointments_screen.dart'; // Đã thêm import màn hình quản lý lịch hẹn
 import 'package:web_skincare_app/views/auth/login_screen.dart';
 import 'package:web_skincare_app/models/app_user.dart';
 import 'package:web_skincare_app/services/auth_service.dart';
@@ -120,10 +122,19 @@ class ManageUsersScreen extends StatelessWidget {
           _buildDrawerTile(context, Icons.people_alt_outlined, 'Quản lý người dùng', currentMenu == 'user', () {
             Navigator.pop(context);
           }),
-          // Đã thêm mục Quản lý bài viết đồng bộ bằng hàm _buildDrawerTile của class này
           _buildDrawerTile(context, Icons.article_outlined, 'Quản lý bài viết', currentMenu == 'article', () {
             Navigator.pop(context);
             Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageArticlesScreen()));
+          }),
+          // Đã thêm mục Quản lý dịch vụ vào Drawer
+          _buildDrawerTile(context, Icons.design_services_outlined, 'Quản lý dịch vụ', currentMenu == 'service', () {
+            Navigator.pop(context);
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageSpaServicesScreen()));
+          }),
+          // Đã thêm mục Quản lý lịch hẹn vào Drawer
+          _buildDrawerTile(context, Icons.calendar_month_outlined, 'Quản lý lịch hẹn', currentMenu == 'appointment', () {
+            Navigator.pop(context);
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageAppointmentsScreen()));
           }),
           const Spacer(),
           _buildDrawerTile(context, Icons.logout_rounded, 'Đăng xuất', false, () {

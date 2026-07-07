@@ -20,7 +20,7 @@ class SpaService {
       name: data['name'] ?? '',
       description: data['description'] ?? '',
       price: data['price']?.toString() ?? '0',
-      durationMinutes: data['durationMinutes'] ?? 30,
+      durationMinutes: int.tryParse(data['durationMinutes']?.toString() ?? '30') ?? 30,
     );
   }
 

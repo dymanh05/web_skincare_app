@@ -4,7 +4,9 @@ import 'package:web_skincare_app/constants/colors.dart';
 import 'package:web_skincare_app/views/admin/dashboard_screen.dart';
 import 'package:web_skincare_app/views/admin/manage_orders_screen.dart';
 import 'package:web_skincare_app/views/admin/manage_users_screen.dart';
-import 'package:web_skincare_app/views/admin/manage_articles_screen.dart'; // Đã thêm import màn hình quản lý bài viết
+import 'package:web_skincare_app/views/admin/manage_articles_screen.dart'; 
+import 'package:web_skincare_app/views/admin/manage_spa_services_screen.dart'; // Đã thêm import màn hình quản lý dịch vụ
+import 'package:web_skincare_app/views/admin/manage_appointments_screen.dart'; // Đã thêm import màn hình quản lý lịch hẹn
 import 'package:web_skincare_app/views/auth/login_screen.dart';
 import 'package:web_skincare_app/models/product.dart';
 import 'package:web_skincare_app/services/product_service.dart';
@@ -19,6 +21,9 @@ class ManageProductsScreen extends StatefulWidget {
 class _ManageProductsScreenState extends State<ManageProductsScreen> {
   final ProductService _productService = ProductService();
 
+  // Danh sách các danh mục cố định chuẩn hóa hệ thống
+  final List<String> _categories = const ['Serum', 'Sữa rửa mặt', 'Toner', 'Kem chống nắng'];
+
   // --- HỘP THOẠI THÊM / SỬA SẢN PHẨM ---
   void _showProductFormDialog({Product? existing}) {
     final formKey = GlobalKey<FormState>();
@@ -30,86 +35,102 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Text(
-          existing == null ? 'Thêm sản phẩm mới' : 'Sửa sản phẩm',
-          style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.accent),
-        ),
-        content: SingleChildScrollView(
-          child: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: nameController,
-                  validator: (v) => (v == null || v.isEmpty) ? 'Nhập tên sản phẩm' : null,
-                  decoration: const InputDecoration(labelText: 'Tên sản phẩm'),
-                ),
-                TextFormField(
-                  controller: priceController,
-                  validator: (v) => (v == null || v.isEmpty) ? 'Nhập giá' : null,
-                  decoration: const InputDecoration(labelText: 'Giá (ví dụ: 350.000đ)'),
-                ),
-                TextFormField(
-                  controller: originController,
-                  validator: (v) => (v == null || v.isEmpty) ? 'Nhập xuất xứ' : null,
-                  decoration: const InputDecoration(labelText: 'Xuất xứ'),
-                ),
-                TextFormField(
-                  controller: categoryController,
-                  validator: (v) => (v == null || v.isEmpty) ? 'Nhập danh mục' : null,
-                  decoration: const InputDecoration(labelText: 'Danh mục (Serum, Toner...)'),
-                ),
-                TextFormField(
-                  controller: imageUrlController,
-                  decoration: const InputDecoration(labelText: 'Link ảnh (URL)'),
-                ),
-              ],
+      builder: (context) => StatefulBuilder( // Thêm StatefulBuilder để Dropdown cập nhật giao diện chính xác trong Dialog
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            title: Text(
+              existing == null ? 'Thêm sản phẩm mới' : 'Sửa sản phẩm',
+              style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.accent),
             ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy', style: TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent),
-            onPressed: () async {
-              if (formKey.currentState!.validate()) {
-                final product = Product(
-                  id: existing?.id ?? '',
-                  name: nameController.text.trim(),
-                  price: priceController.text.trim(),
-                  origin: originController.text.trim(),
-                  category: categoryController.text.trim(),
-                  imageUrl: imageUrlController.text.trim(),
-                );
+            content: SingleChildScrollView(
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextFormField(
+                      controller: nameController,
+                      validator: (v) => (v == null || v.isEmpty) ? 'Nhập tên sản phẩm' : null,
+                      decoration: const InputDecoration(labelText: 'Tên sản phẩm'),
+                    ),
+                    TextFormField(
+                      controller: priceController,
+                      validator: (v) => (v == null || v.isEmpty) ? 'Nhập giá' : null,
+                      decoration: const InputDecoration(labelText: 'Giá (ví dụ: 350.000đ)'),
+                    ),
+                    TextFormField(
+                      controller: originController,
+                      validator: (v) => (v == null || v.isEmpty) ? 'Nhập xuất xứ' : null,
+                      decoration: const InputDecoration(labelText: 'Xuất xứ'),
+                    ),
+                    
+                    const SizedBox(height: 12),
+                    // Thay đổi từ TextFormField sang DropdownButtonFormField chuẩn hóa dữ liệu đầu vào
+                    DropdownButtonFormField<String>(
+                      value: _categories.contains(categoryController.text) ? categoryController.text : null,
+                      decoration: const InputDecoration(labelText: 'Danh mục'),
+                      validator: (v) => (v == null || v.isEmpty) ? 'Chọn danh mục' : null,
+                      items: _categories
+                          .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
+                          .toList(),
+                      onChanged: (value) {
+                        setDialogState(() {
+                          categoryController.text = value ?? '';
+                        });
+                      },
+                    ),
+                    
+                    TextFormField(
+                      controller: imageUrlController,
+                      decoration: const InputDecoration(labelText: 'Link ảnh (URL)'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Hủy', style: TextStyle(color: Colors.grey)),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent),
+                onPressed: () async {
+                  if (formKey.currentState!.validate()) {
+                    final product = Product(
+                      id: existing?.id ?? '',
+                      name: nameController.text.trim(),
+                      price: priceController.text.trim(),
+                      origin: originController.text.trim(),
+                      category: categoryController.text.trim(),
+                      imageUrl: imageUrlController.text.trim(),
+                    );
 
-                try {
-                  if (existing == null) {
-                    await _productService.addProduct(product);
-                  } else {
-                    await _productService.updateProduct(existing.id, product);
+                    try {
+                      if (existing == null) {
+                        await _productService.addProduct(product);
+                      } else {
+                        await _productService.updateProduct(existing.id, product);
+                      }
+                      if (!context.mounted) return;
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(existing == null ? 'Đã thêm sản phẩm!' : 'Đã cập nhật sản phẩm!')),
+                      );
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Lỗi: $e')),
+                      );
+                    }
                   }
-                  if (!context.mounted) return;
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(existing == null ? 'Đã thêm sản phẩm!' : 'Đã cập nhật sản phẩm!')),
-                  );
-                } catch (e) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Lỗi: $e')),
-                  );
-                }
-              }
-            },
-            child: const Text('Lưu', style: TextStyle(color: Colors.white)),
-          ),
-        ],
+                },
+                child: const Text('Lưu', style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -262,11 +283,22 @@ Widget _buildAdminDrawer(BuildContext context, String currentMenu) {
             Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageUsersScreen()));
           }
         }),
-        // Đã thêm mục Quản lý bài viết vào Drawer dùng chung toàn cục
         _buildDrawerItem(context, Icons.article_outlined, 'Quản lý bài viết', currentMenu == 'article', () {
           Navigator.pop(context);
           if (currentMenu != 'article') {
             Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageArticlesScreen()));
+          }
+        }),
+        _buildDrawerItem(context, Icons.design_services_outlined, 'Quản lý dịch vụ', currentMenu == 'service', () {
+          Navigator.pop(context);
+          if (currentMenu != 'service') {
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageSpaServicesScreen()));
+          }
+        }),
+        _buildDrawerItem(context, Icons.calendar_month_outlined, 'Quản lý lịch hẹn', currentMenu == 'appointment', () {
+          Navigator.pop(context);
+          if (currentMenu != 'appointment') {
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageAppointmentsScreen()));
           }
         }),
         const Spacer(),

@@ -4,8 +4,10 @@ import 'package:web_skincare_app/constants/colors.dart';
 import 'package:web_skincare_app/views/admin/manage_products_screen.dart';
 import 'package:web_skincare_app/views/admin/manage_orders_screen.dart';
 import 'package:web_skincare_app/views/admin/manage_users_screen.dart';
-import 'package:web_skincare_app/views/admin/manage_articles_screen.dart'; // Đã thêm import màn hình quản lý bài viết
+import 'package:web_skincare_app/views/admin/manage_articles_screen.dart'; 
 import 'package:web_skincare_app/views/auth/login_screen.dart';
+import 'package:web_skincare_app/views/admin/manage_spa_services_screen.dart'; // Import quản lý dịch vụ
+import 'package:web_skincare_app/views/admin/manage_appointments_screen.dart'; // Import quản lý lịch hẹn
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -18,7 +20,7 @@ class DashboardScreen extends StatelessWidget {
       // ================= APPBAR CHUẨN MOBILE =================
       appBar: AppBar(
         backgroundColor: AppColors.accent,
-        iconTheme: const IconThemeData(color: Colors.white), // Màu trắng cho nút menu ba gạch
+        iconTheme: const IconThemeData(color: Colors.white), 
         title: const Text('GLOW ADMIN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
         centerTitle: true,
       ),
@@ -28,10 +30,10 @@ class DashboardScreen extends StatelessWidget {
         backgroundColor: AppColors.accent,
         child: Column(
           children: [
-            const UserHeaderAdmin(), // Phần đầu hiển thị thông tin admin (Đã sửa lỗi black12)
+            const UserHeaderAdmin(), 
             const SizedBox(height: 12),
             _buildDrawerItem(context, Icons.dashboard_outlined, 'Tổng quan doanh thu', true, () {
-              Navigator.pop(context); // Đóng menu drawer vì đang ở chính trang này
+              Navigator.pop(context); 
             }),
             _buildDrawerItem(context, Icons.inventory_2_outlined, 'Quản lý sản phẩm', false, () {
               Navigator.pop(context);
@@ -45,10 +47,19 @@ class DashboardScreen extends StatelessWidget {
               Navigator.pop(context);
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageUsersScreen()));
             }),
-            // Đã chèn thêm mục Quản lý bài viết vào đây
             _buildDrawerItem(context, Icons.article_outlined, 'Quản lý bài viết', false, () {
               Navigator.pop(context);
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageArticlesScreen()));
+            }),
+            // Đã chèn thêm mục Quản lý dịch vụ vào đây
+            _buildDrawerItem(context, Icons.design_services_outlined, 'Quản lý dịch vụ', false, () {
+              Navigator.pop(context);
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageSpaServicesScreen()));
+            }),
+            // Đã chèn thêm mục Quản lý lịch hẹn vào đây
+            _buildDrawerItem(context, Icons.calendar_month_outlined, 'Quản lý lịch hẹn', false, () {
+              Navigator.pop(context);
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const ManageAppointmentsScreen()));
             }),
             const Spacer(),
             _buildDrawerItem(context, Icons.logout_rounded, 'Đăng xuất', false, () {
@@ -61,21 +72,20 @@ class DashboardScreen extends StatelessWidget {
 
       // ================= NỘI DUNG CHÍNH (XẾP DỌC CHUẨN MOBILE) =================
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16), // Padding nhỏ gọn vừa vặn màn hình điện thoại
+        padding: const EdgeInsets.all(16), 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('BẢNG ĐIỀU KHIỂN', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.accent)),
             const SizedBox(height: 16),
 
-            // Dùng GridView chia thành lưới 2 cột để không bao giờ bị lỗi tràn viền (Overflow) trên di động
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 1.4, // Tạo tỷ lệ hình chữ nhật dẹt đẹp mắt cho các thẻ
+              childAspectRatio: 1.4, 
               children: [
                 _buildMobileStatCard('DOANH THU', '14.85M', Icons.monetization_on, const Color(0xFF2ECC71)),
                 _buildMobileStatCard('ĐƠN MỚI', '24 Đơn', Icons.shopping_cart, const Color(0xFF3498DB)),
@@ -85,7 +95,6 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // DANH SÁCH ĐƠN HÀNG CHỜ PHÊ DUYỆT
             const Text('ĐƠN HÀNG CHỜ DUYỆT', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.accent)),
             const SizedBox(height: 12),
             Container(
@@ -109,7 +118,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // Widget dựng item menu trong thanh Drawer trượt
   Widget _buildDrawerItem(BuildContext context, IconData icon, String title, bool isActive, VoidCallback onTap) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
@@ -125,7 +133,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // Widget dựng thẻ thống kê phiên bản thu gọn cho màn hình đứng Mobile
   Widget _buildMobileStatCard(String title, String value, IconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -165,7 +172,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // Widget dòng đơn hàng tối ưu không gian cho màn hình nhỏ
   Widget _buildMobileOrderRow(String id, String customer, String price) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -192,7 +198,6 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
-// Widget phụ trợ trang trí phần đầu của Menu trượt (ĐÃ SỬA LỖI Colors.black12 ĐÚNG CHUẨN FLUTTER)
 class UserHeaderAdmin extends StatelessWidget {
   const UserHeaderAdmin({super.key});
   
@@ -201,7 +206,7 @@ class UserHeaderAdmin extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.only(top: 50, bottom: 20, left: 20),
-      color: Colors.black12, // Đã thay đổi từ black10 sang black12 để sửa lỗi đỏ code
+      color: Colors.black12, 
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:web_skincare_app/constants/colors.dart';
 import 'package:web_skincare_app/models/product.dart';
 import 'package:web_skincare_app/services/cart_service.dart';
+import 'package:web_skincare_app/services/product_service.dart'; // Đã thêm import ProductService
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -18,6 +19,7 @@ class ProductDetailScreen extends StatefulWidget {
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final CartService _cartService = CartService();
+  final ProductService _productService = ProductService(); // Khởi tạo đối tượng ProductService
   bool _isAdding = false;
 
   @override
@@ -35,6 +37,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         title: const Text('CHI TIẾT SẢN PHẨM', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold, fontSize: 15)),
         centerTitle: true,
+        actions: [
+          // Thêm nút thả tim yêu thích vào thanh AppBar lắng nghe dữ liệu thời gian thực
+          StreamBuilder<List<String>>(
+            stream: _productService.getFavoriteIds(),
+            builder: (context, snapshot) {
+              final isFav = snapshot.data?.contains(widget.product.id) ?? false;
+              return IconButton(
+                icon: Icon(
+                  isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  color: isFav ? Colors.redAccent : Colors.grey,
+                ),
+                onPressed: () => _productService.toggleFavorite(widget.product.id),
+              );
+            },
+          ),
+        ],
       ),
       body: Column(
         children: [

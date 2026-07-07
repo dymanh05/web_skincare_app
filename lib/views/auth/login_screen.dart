@@ -1,7 +1,7 @@
 // lib/views/auth/login_screen.dart
 import 'package:flutter/material.dart';
 import 'package:web_skincare_app/constants/colors.dart';
-import 'package:web_skincare_app/views/user/home_screen.dart';
+import 'package:web_skincare_app/widgets/user_navbar.dart'; // Đã thay đổi import màn hình UserNavbar
 import 'package:web_skincare_app/views/admin/dashboard_screen.dart';
 import 'package:web_skincare_app/services/auth_service.dart';
 
@@ -68,10 +68,10 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           );
         } else {
-          // Nếu là tài khoản thường -> Điều hướng sang trang chủ User
+          // Nếu là tài khoản thường -> Điều hướng sang thanh điều hướng UserNavbar
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
+            MaterialPageRoute(builder: (context) => const UserNavbar()),
           );
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(

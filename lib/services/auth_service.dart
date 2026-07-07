@@ -1,6 +1,7 @@
 // lib/services/auth_service.dart
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import '../models/app_user.dart';
 
 class AuthService {
@@ -9,36 +10,43 @@ class AuthService {
 
   User? get currentUser => _auth.currentUser;
 
-  // Đăng nhập (có kiểm tra trạng thái khóa tài khoản)
+  // Đăng nhập
   Future<AppUser> login(String email, String password) async {
-    final cred = await _auth.signInWithEmailAndPassword(email: email, password: password);
-    final doc = await _usersRef.doc(cred.user!.uid).get();
-    
-    if (!doc.exists) {
-      throw Exception('Không tìm thấy thông tin người dùng.');
-    }
-    
-    final user = AppUser.fromMap(doc.id, doc.data() as Map<String, dynamic>);
+    try {
+      final cred = await _auth.signInWithEmailAndPassword(email: email, password: password);
+      final doc = await _usersRef.doc(cred.user!.uid).get();
+      
+      if (!doc.exists || doc.data() == null) {
+        throw Exception('Không tìm thấy thông tin người dùng trên hệ thống.');
+      }
+      
+      final data = doc.data() as Map<String, dynamic>;
+      final user = AppUser.fromMap(doc.id, data);
 
-    // Nếu tài khoản bị Admin khóa, đăng xuất ngay và báo lỗi
-    if (user.isLocked) {
-      await _auth.signOut(); // đăng xuất ngay vì bị khóa
-      throw Exception('Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.');
-    }
+      if (user.isLocked) {
+        await _auth.signOut();
+        throw Exception('Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.');
+      }
 
-    return user;
+      return user;
+    } catch (e) {
+      debugPrint('==> LỖI ĐĂNG NHẬP: $e');
+      rethrow;
+    }
   }
 
   // Đăng ký
   Future<AppUser> register(String name, String email, String password) async {
-    final cred = await _auth.createUserWithEmailAndPassword(email: email, password: password);
-
-    // Quy ước: email chứa "admin" sẽ được gán role admin, còn lại là user
-    final role = email.toLowerCase().contains('admin') ? 'admin' : 'user';
-
-    final newUser = AppUser(uid: cred.user!.uid, name: name, email: email, role: role);
-    await _usersRef.doc(cred.user!.uid).set(newUser.toMap());
-    return newUser;
+    try {
+      final cred = await _auth.createUserWithEmailAndPassword(email: email, password: password);
+      final role = email.toLowerCase().contains('admin') ? 'admin' : 'user';
+      final newUser = AppUser(uid: cred.user!.uid, name: name, email: email, role: role);
+      await _usersRef.doc(cred.user!.uid).set(newUser.toMap());
+      return newUser;
+    } catch (e) {
+      debugPrint('==> LỖI ĐĂNG KÝ: $e');
+      rethrow;
+    }
   }
 
   // Gửi email đặt lại mật khẩu
@@ -48,18 +56,37 @@ class AuthService {
 
   // Lấy thông tin user hiện tại đang đăng nhập
   Future<AppUser?> getCurrentUserData() async {
-    final user = _auth.currentUser;
-    if (user == null) return null;
-    final doc = await _usersRef.doc(user.uid).get();
-    if (!doc.exists) return null;
-    return AppUser.fromMap(doc.id, doc.data() as Map<String, dynamic>);
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return null;
+      
+      final doc = await _usersRef.doc(user.uid).get();
+      if (!doc.exists || doc.data() == null) {
+        debugPrint('==> AUTH SERVICE: Document của user không tồn tại.');
+        return null;
+      }
+      
+      final data = doc.data() as Map<String, dynamic>;
+      return AppUser.fromMap(doc.id, data);
+    } catch (e) {
+      debugPrint('==> LỖI TẠI GET_CURRENT_USER_DATA: $e');
+      return null;
+    }
   }
 
-  // Lấy danh sách tất cả user (Dành cho chức năng quản lý của Admin)
+  // CẬP NHẬT TÊN HIỂN THỊ CỦA USER (BẮT BUỘC PHẢI NẰM Ở ĐÂY)
+  Future<void> updateUserName(String uid, String newName) {
+    return _usersRef.doc(uid).update({'name': newName});
+  }
+
+  // Lấy danh sách tất cả user
   Stream<List<AppUser>> getAllUsers() {
-    return _usersRef.snapshots().map((snap) => snap.docs
-        .map((doc) => AppUser.fromMap(doc.id, doc.data() as Map<String, dynamic>))
-        .toList());
+    return _usersRef.snapshots().map((snap) {
+      return snap.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>? ?? {};
+        return AppUser.fromMap(doc.id, data);
+      }).toList();
+    });
   }
 
   // Khóa / Mở khóa tài khoản người dùng
@@ -69,4 +96,4 @@ class AuthService {
 
   // Đăng xuất
   Future<void> logout() => _auth.signOut();
-}
+} // Dấu đóng ngoặc kết thúc class AuthService
